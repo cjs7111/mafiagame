@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+    <title>마피아 팩토리 - 방치형 경영 & 소셜 추리</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --factory-bg: #1a1a2e;
+            --factory-dark: #16213e;
+            --gold: #f0c040;
+            --mafia-red: #e94560;
+            --citizen-blue: #4a90d9;
+            --text-light: #e0e0e0;
+            --text-muted: #a0a0b0;
+            --card-bg: #242442;
+            --border-color: #3a3a5c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 상단바 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .currency-display {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .currency-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--card-bg);
+            padding: 8px 14px;
+            border-radius: 25px;
+            border: 1px solid var(--border-color);
+        }
+        .currency-icon {
+            font-size: 1.3em;
+        }
+        .currency-amount {
+            font-weight: 700;
+            font-size: 1em;
+            color: var(--gold);
+        }
+        .level-badge {
+            background: linear-gradient(135deg, var(--mafia-red), #ff6b81);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 700;
+        }
+
+        /* 공장 메인 영역 */
+        .factory-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            position: relative;
+        }
+
+        .factory-view {
+            background: var(--factory-dark);
+            border-radius: 20px;
+            padding: 20px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+            margin-bottom: 12px;
+        }
+
+        .factory-animation {
+            font-size: 4em;
+            animation: factoryPulse 1.2s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+        .conveyor-belt {
+            position: absolute;
+            bottom: 15%;
+            width: 80%;
+            height: 8px;
+            background: linear-gradient(90deg, #3a3a5c 0%, #555 50%, #3a3a5c 100%);
+            border-radius: 10px;
+            animation: conveyorMove 2s linear infinite;
+        }
+        .product-item {
+            position: absolute;
+            font-size: 1.5em;
+            animation: productBounce 1.5s ease-in-out infinite;
+        }
+        .product-item:nth-child(2) { animation-delay: 0.3s; left: 25%; }
+        .product-item:nth-child(3) { animation-delay: 0.6s; left: 45%; }
+        .product-item:nth-child(4) { animation-delay: 0.9s; left: 65%; }
+
+        @keyframes factoryPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes conveyorMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 0%; }
+        }
+        @keyframes productBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .income-display {
+            color: var(--gold);
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-top: 8px;
+            z-index: 1;
+            text-shadow: 0 0 20px rgba(240,192,64,0.5);
+        }
+
+        /* 업그레이드 카드 */
+        .upgrade-section {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 8px 0;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .upgrade-section::-webkit-scrollbar { display: none; }
+
+        .upgrade-card {
+            min-width: 100px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 14px 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .upgrade-card:active {
+            transform: scale(0.95);
+            border-color: var(--gold);
+        }
+        .upgrade-card .icon {
+            font-size: 2em;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .upgrade-card .name {
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .upgrade-card .cost {
+            font-size: 0.7em;
+            color: var(--gold);
+        }
+        .upgrade-card.locked {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* 게임 로비 */
+        .lobby-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 16px;
+            margin-top: 8px;
+            border: 1px solid var(--border-color);
+        }
+        .section-title {
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background: var(--mafia-red);
+            color: white;
+        }
+        .btn-secondary {
+            background: var(--citizen-blue);
+            color: white;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-light);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #ffaa00);
+            color: #1a1a2e;
+        }
+
+        /* 공유 배너 */
+        .share-banner {
+            background: linear-gradient(135deg, var(--mafia-red), #ff6b81);
+            padding: 12px 16px;
+            border-radius: 15px;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85em;
+            cursor: pointer;
+        }
+        .share-banner:active {
+            transform: scale(0.98);
+        }
+
+        /* 하단 네비 */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(15px);
+            padding: 10px 0;
+            border-top: 1px solid var(--border-color);
+            position: sticky;
+            bottom: 0;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7em;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .nav-item.active {
+            color: var(--mafia-red);
+        }
+        .nav-icon {
+            font-size: 1.5em;
+        }
+
+        /* 모바일 대응 */
+        @media (min-width: 768px) {
+            .factory-container {
+                max-width: 800px;
+                margin: 0 auto;
+                width: 100%;
+            }
+            .upgrade-card {
+                min-width: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 상단바 -->
+    <div class="top-bar">
+        <div class="currency-display">
+            <div class="currency-item">
+                <span class="currency-icon">🪙</span>
+                <span class="currency-amount" id="goldDisplay">0</span>
+            </div>
+            <div class="currency-item">
+                <span class="currency-icon">💎</span>
+                <span class="currency-amount" id="gemDisplay">10</span>
+            </div>
+        </div>
+        <div class="level-badge" id="levelBadge">🏭 Lv.1</div>
+    </div>
+
+    <!-- 공장 영역 -->
+    <div class="factory-container">
+        <div class="factory-view" id="factoryView">
+            <div class="factory-animation" id="factoryIcon">🏭</div>
+            <div class="conveyor-belt"></div>
+            <div class="product-item" style="left:15%; bottom:25%;">🍞</div>
+            <div class="product-item" style="left:35%; bottom:25%;">🍰</div>
+            <div class="product-item" style="left:55%; bottom:25%;">⚙️</div>
+            <div class="product-item" style="left:75%; bottom:25%;">📦</div>
+            <div class="income-display" id="incomeDisplay">💰 +1/초</div>
+        </div>
+
+        <!-- 업그레이드 카드 -->
+        <div class="upgrade-section" id="upgradeSection">
+            <div class="upgrade-card" onclick="buyUpgrade('speed')">
+                <span class="icon">⚡</span>
+                <span class="name">생산 속도</span>
+                <span class="cost" id="speedCost">💰 50</span>
+            </div>
+            <div class="upgrade-card" onclick="buyUpgrade('capacity')">
+                <span class="icon">📦</span>
+                <span class="name">저장 용량</span>
+                <span class="cost" id="capacityCost">💰 100</span>
+            </div>
+            <div class="upgrade-card" onclick="buyUpgrade('quality')">
+                <span class="icon">⭐</span>
+                <span class="name">제품 품질</span>
+                <span class="cost" id="qualityCost">💰 200</span>
+            </div>
+            <div class="upgrade-card" onclick="hireEmployee()">
+                <span class="icon">🐱</span>
+                <span class="name">직원 고용</span>
+                <span class="cost" id="employeeCost">💎 5</span>
+            </div>
+        </div>
+
+        <!-- 게임 로비 -->
+        <div class="lobby-section">
+            <div class="section-title">
+                <span>🎭</span> 비상 회의 (마피아 추리)
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="createGameRoom()">방 만들기</button>
+                <button class="btn btn-secondary" onclick="joinRandomGame()">빠른 참가</button>
+                <button class="btn btn-outline" onclick="openTutorial()">게임 방법</button>
+            </div>
+            <div id="activeRooms" style="margin-top:12px; font-size:0.85em; color:var(--text-muted);">
+                🟢 현재 활성 방: <span id="roomCount">0</span>개
+            </div>
+        </div>
+
+        <!-- 공유 배너 -->
+        <div class="share-banner" onclick="shareFactory()">
+            <span>🔗 공장 링크 공유하고 생산 속도 2배 받기!</span>
+            <span style="font-size:1.2em;">➡️</span>
+        </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('factory')">
+            <span class="nav-icon">🏭</span>
+            <span>공장</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('mafia')">
+            <span class="nav-icon">🎭</span>
+            <span>마피아</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('decorate')">
+            <span class="nav-icon">🎨</span>
+            <span>꾸미기</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('profile')">
+            <span class="nav-icon">👤</span>
+            <span>내 정보</span>
+        </div>
+    </div>
+
+    <script src="game-data.js"></script>
+    <script src="game-engine.js"></script>
+    <script>
+        // 페이지 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            initGame();
+            startOfflineRewardCheck();
+            updateRoomCount();
+            setInterval(updateRoomCount, 30000); // 30초마다 방 개수 갱신
+        });
+    </script>
+</body>
+</html>

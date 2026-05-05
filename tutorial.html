@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게임 방법 - 마피아 팩토리</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .tutorial-header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #3a3a5c;
+            margin-bottom: 30px;
+        }
+        .tutorial-header h1 {
+            font-size: 2em;
+            color: #f0c040;
+            margin-bottom: 8px;
+        }
+        
+        .section {
+            background: #242442;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #3a3a5c;
+        }
+        .section h2 {
+            color: #4a90d9;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+        }
+        .section h3 {
+            color: #e94560;
+            margin: 12px 0 8px;
+        }
+        
+        .role-card {
+            display: inline-block;
+            background: rgba(255,255,255,0.05);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin: 4px;
+            text-align: center;
+            min-width: 100px;
+        }
+        .role-emoji {
+            font-size: 2em;
+            display: block;
+        }
+        
+        .tip-box {
+            background: rgba(240,192,64,0.1);
+            border-left: 4px solid #f0c040;
+            padding: 12px 16px;
+            border-radius: 0 10px 10px 0;
+            margin: 12px 0;
+        }
+        
+        ul {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+        li {
+            margin-bottom: 6px;
+        }
+
+        .back-btn {
+            display: block;
+            text-align: center;
+            padding: 14px;
+            background: #4a90d9;
+            color: white;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="tutorial-header">
+        <h1>🎭 마피아 팩토리 가이드</h1>
+        <p>공장을 운영하고 스파이를 찾아내는 이중 생활!</p>
+    </div>
+
+    <div class="section">
+        <h2>🏭 공장 경영 (낮)</h2>
+        <ul>
+            <li>컨베이어 벨트에서 제품이 자동으로 생산됩니다</li>
+            <li>번 돈으로 <strong>생산 속도, 저장 용량, 제품 품질</strong>을 업그레이드하세요</li>
+            <li>💎 보석으로 <strong>직원</strong>을 고용하면 생산 효율이 증가합니다</li>
+            <li>게임을 종료해도 <strong>오프라인 보상</strong>이 쌓입니다 (최대 24시간)</li>
+        </ul>
+        <div class="tip-box">
+            💡 <strong>꿀팁:</strong> 링크를 공유하면 30분간 생산 속도가 2배가 됩니다!
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🎭 비상 회의 (밤)</h2>
+        <h3>게임 진행</h3>
+        <ul>
+            <li><strong>참여 인원:</strong> 6~10명</li>
+            <li><strong>낮 (토론):</strong> 1분 30초 동안 채팅으로 정보를 공유</li>
+            <li><strong>투표:</strong> 30초 동안 의심되는 사람을 지목</li>
+            <li><strong>밤:</strong> 스파이가 활동하는 시간</li>
+        </ul>
+        
+        <h3>역할 소개</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <div class="role-card">
+                <span class="role-emoji">👷</span>
+                <strong>공장장 팀</strong>
+                <p style="font-size:0.8em;">스파이를 찾아내세요</p>
+            </div>
+            <div class="role-card">
+                <span class="role-emoji">🕵️</span>
+                <strong>산업 스파이</strong>
+                <p style="font-size:0.8em;">정체를 숨기고 방해하세요</p>
+            </div>
+            <div class="role-card">
+                <span class="role-emoji">💂</span>
+                <strong>경비원</strong>
+                <p style="font-size:0.8em;">매 밤 한 명을 보호합니다</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🎨 꾸미기 & 보상</h2>
+        <ul>
+            <li>마피아 게임 승리 시 <strong>한정 스킨</strong> 재료 획득</li>
+            <li>공장 외관, 아바타, 채팅 말풍선 커스터마이징 가능</li>
+            <li>시즌마다 새로운 테마 등장 (좀비 공장, 우주 정거장 등)</li>
+        </ul>
+    </div>
+
+    <a href="index.html" class="back-btn">🏭 공장으로 돌아가기</a>
+</body>
+</html>
